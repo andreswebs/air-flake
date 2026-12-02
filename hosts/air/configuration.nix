@@ -1,0 +1,60 @@
+{ pkgs, lib, settings, ... }:
+{
+  networking.hostName = "air";
+  # NetworkManager with its default wpa_supplicant backend — don't switch to iwd with wl.
+  networking.networkmanager.enable = true;
+
+  # ── Boot ─────────────────────────────────────────────────────────────
+  # Stay on the default LTS kernel (linuxPackages). linuxPackages_latest is where wl breaks first.
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.systemd-boot.configurationLimit = 5;
+  boot.loader.efi.canTouchEfiVariables = true;
+  # 2 = F1–F12 are primary keys, media keys need Fn. Use 1 for macOS-style.
+  boot.kernelParams = [ "hid_apple.fnmode=2" ];
+
+  # ── Hardware ─────────────────────────────────────────────────────────
+  hardware.facetimehd.enable = true;           # also unloads/reloads around suspend
+  hardware.facetimehd.withCalibration = true;
+  hardware.bluetooth.enable = true;
+
+  services.mbpfan.enable = true;
+  services.thermald.enable = true;
+  services.tlp.enable = true;
+  services.power-profiles-daemon.enable = lib.mkForce false;  # conflicts with TLP
+
+  # ── Desktop: Wayland, no X server (see modules/desktop) ─────────────
+  air.desktop = lib.mkDefault settings.desktop;
+  air.fallbackDesktop = lib.mkDefault settings.fallbackDesktop;
+  # Only the keyboard settings are used; the X server itself stays off.
+  services.xserver.xkb.layout = lib.mkDefault settings.keyboardLayout;
+  # The disk passphrase prompt runs on the console, before the desktop. Same
+  # layout there, or a passphrase chosen on a non-US keyboard would not unlock.
+  console.useXkbConfig = true;
+  console.earlySetup = true;
+  services.libinput.enable = true;               # trackpad: tap-to-click, palm rejection
+
+  services.pipewire = { enable = true; pulse.enable = true; alsa.enable = true; };
+  security.rtkit.enable = true;
+
+  # ── Users ────────────────────────────────────────────────────────────
+  # No user is declared on purpose: install-air creates one on the target disk
+  # with a name and password chosen at install time, so neither the repo nor
+  # the ISO carries an identity or a credential.
+
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+
+  programs.firefox.enable = true;
+
+  environment.systemPackages = with pkgs; [
+    git vim curl wget htop ripgrep fd jq unzip file tree
+    brightnessctl pciutils usbutils powertop
+    pavucontrol   # audio mixer
+  ];
+
+  fonts.packages = with pkgs; [ noto-fonts noto-fonts-cjk-sans noto-fonts-color-emoji ];
+
+  time.timeZone = lib.mkDefault settings.timeZone;
+  i18n.defaultLocale = "en_US.UTF-8";
+
+  system.stateVersion = "26.05";
+}

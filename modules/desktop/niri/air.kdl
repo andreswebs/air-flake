@@ -1,0 +1,37 @@
+// air-flake additions to niri's default config.
+// Included after defaults.kdl, so anything here overrides it.
+
+input {
+    touchpad {
+        // ignore the touchpad while typing
+        dwt
+    }
+}
+
+spawn-at-startup "noctalia"
+
+binds {
+    Mod+T hotkey-overlay-title="Open a Terminal: foot" { spawn "foot"; }
+    Mod+D hotkey-overlay-title="Run an Application" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
+    Mod+Space hotkey-overlay-title=null { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
+    Super+Alt+L hotkey-overlay-title="Lock the Screen" { spawn "noctalia" "msg" "session" "lock"; }
+
+    // Through Noctalia, so each change shows its on-screen indicator.
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "noctalia" "msg" "volume-up"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "noctalia" "msg" "volume-down"; }
+    XF86AudioMute        allow-when-locked=true { spawn "noctalia" "msg" "volume-mute"; }
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "noctalia" "msg" "brightness-up"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "noctalia" "msg" "brightness-down"; }
+    XF86KbdBrightnessUp   { spawn "noctalia" "msg" "keyboard-backlight-up"; }
+    XF86KbdBrightnessDown { spawn "noctalia" "msg" "keyboard-backlight-down"; }
+
+    // niri's defaults call playerctl here, which is not installed.
+    XF86AudioPlay allow-when-locked=true { spawn "noctalia" "msg" "media" "toggle"; }
+    XF86AudioStop allow-when-locked=true { spawn "noctalia" "msg" "media" "stop"; }
+    XF86AudioPrev allow-when-locked=true { spawn "noctalia" "msg" "media" "previous"; }
+    XF86AudioNext allow-when-locked=true { spawn "noctalia" "msg" "media" "next"; }
+
+    // Mission Control and Launchpad keys (F3, F4 with Fn under fnmode=2)
+    XF86LaunchA { toggle-overview; }
+    XF86LaunchB { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
+}
