@@ -9,6 +9,8 @@ input {
 }
 
 spawn-at-startup "noctalia"
+// thunar-volman auto-mounts hot-plugged drives only while Thunar is running.
+spawn-at-startup "thunar" "--daemon"
 
 binds {
     Mod+T hotkey-overlay-title="Open a Terminal: Alacritty" { spawn "alacritty"; }
