@@ -64,11 +64,11 @@ Packages beyond the desktop's own:
 
 | Group        | Packages                                                                                   |
 | ------------ | ------------------------------------------------------------------------------------------ |
-| Browser      | Firefox                                                                                    |
-| Command line | git, vim, curl, wget, htop, ripgrep, fd, jq, unzip, file, tree                             |
+| Apps         | Firefox, Alacritty (terminal), DeaDBeeF (music, with MPRIS)                                |
+| Command line | git, vim, neovim, curl, wget, htop, ripgrep, fd, jq, unzip, file, tree                     |
 | Hardware     | brightnessctl, pciutils, usbutils, powertop                                                |
 | Desktop      | pavucontrol, wl-clipboard, wlr-randr                                                       |
-| niri         | Noctalia, foot (terminal), xwayland-satellite (X11 apps)                                   |
+| niri         | Noctalia, xwayland-satellite (X11 apps), foot (spare terminal), Thunar (files, USB drives) |
 | LXQt         | qpdfview, nm-applet, swaylock, plus what LXQt's labwc setup calls: swaybg, swayidle, wlopm |
 | Fonts        | Noto, Noto CJK Sans, Noto Color Emoji                                                      |
 
@@ -78,7 +78,7 @@ Keys added to niri's defaults (`Mod` is the Command key):
 
 | Keys                               | Action                                     |
 | ---------------------------------- | ------------------------------------------ |
-| `Mod+T`                            | Terminal (foot)                            |
+| `Mod+T`                            | Terminal (Alacritty)                       |
 | `Mod+D`, `Mod+Space`, Launchpad    | Noctalia launcher                          |
 | `Super+Alt+L`                      | Lock the screen                            |
 | Mission Control                    | niri overview                              |

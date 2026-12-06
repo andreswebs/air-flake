@@ -44,11 +44,16 @@
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
   programs.firefox.enable = true;
+  programs.neovim.enable = true;
 
   environment.systemPackages = with pkgs; [
     git vim curl wget htop ripgrep fd jq unzip file tree
     brightnessctl pciutils usbutils powertop
     pavucontrol   # audio mixer
+    alacritty     # terminal
+    # Music player. The MPRIS plugin lets the media keys and Noctalia's
+    # media panel control it.
+    (deadbeef-with-plugins.override { plugins = [ deadbeefPlugins.mpris2 ]; })
   ];
 
   fonts.packages = with pkgs; [ noto-fonts noto-fonts-cjk-sans noto-fonts-color-emoji ];

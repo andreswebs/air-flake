@@ -45,13 +45,21 @@ lib.mkIf (config.air.desktop == "niri") {
 
   air.desktopSession = "niri-session";
 
+  # File manager. gvfs gives it the removable-drive, trash and network
+  # locations; thunar-volman mounts a drive when it is plugged in.
+  programs.thunar = {
+    enable = true;
+    plugins = [ pkgs.thunar-volman ];
+  };
+  services.gvfs.enable = true;
+
   environment.etc = lib.genAttrs [ "niri/config.kdl" "niri/defaults.kdl" "niri/air.kdl" ]
     (name: { source = "${niriConfig}/${baseNameOf name}"; });
 
   environment.systemPackages = with pkgs; [
     noctalia
     xwayland-satellite # started by niri on demand for X11 apps
-    foot # terminal
+    foot # spare terminal, Wayland-native
     adwaita-icon-theme
   ];
 }
