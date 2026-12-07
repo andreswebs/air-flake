@@ -1,4 +1,4 @@
-{ pkgs, lib, settings, ... }:
+{ config, pkgs, lib, settings, ... }:
 {
   networking.hostName = "air";
   # NetworkManager with its default wpa_supplicant backend — don't switch to iwd with wl.
@@ -48,6 +48,18 @@
   # the ISO carries an identity or a credential.
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.auto-optimise-store = true;
+  # Keeps the current system generation and the two before it to roll back
+  # to. nix-collect-garbage can only delete by age, so the count-based
+  # pruning runs first and the collector then frees what nothing references.
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+  };
+  systemd.services.nix-gc.preStart = ''
+    ${config.nix.package}/bin/nix-env --profile /nix/var/nix/profiles/system \
+      --delete-generations +3
+  '';
 
   programs.firefox.enable = true;
   programs.neovim.enable = true;
