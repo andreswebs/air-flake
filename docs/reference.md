@@ -33,14 +33,15 @@
 
 The `settings` attribute set in `flake.nix` holds defaults. Each is applied with `lib.mkDefault`, so a module that extends the configuration overrides it by setting the option.
 
-| Setting           | Option it sets                | Default | Meaning                                                            |
-| ----------------- | ----------------------------- | ------- | ------------------------------------------------------------------ |
-| `keyboardLayout`  | `services.xserver.xkb.layout` | `us`    | Keyboard layout for the desktop and the console                    |
-| `timeZone`        | `time.timeZone`               | `null`  | `null` runs in UTC and lets `timedatectl` set the zone             |
-| `desktop`         | `air.desktop`                 | `niri`  | `niri` (niri with the Noctalia shell) or `lxqt` (LXQt on labwc)    |
-| `fallbackDesktop` | `air.fallbackDesktop`         | `lxqt`  | The other desktop, as an extra boot menu entry; `null` builds none |
+| Setting           | Option it sets                 | Default | Meaning                                                            |
+| ----------------- | ------------------------------ | ------- | ------------------------------------------------------------------ |
+| `keyboardLayout`  | `services.xserver.xkb.layout`  | `us`    | Keyboard layout for the desktop and the console                    |
+| `keyboardVariant` | `services.xserver.xkb.variant` | `intl`  | Layout variant; `intl` adds dead keys, `""` is the plain layout    |
+| `timeZone`        | `time.timeZone`                | `null`  | `null` runs in UTC and lets `timedatectl` set the zone             |
+| `desktop`         | `air.desktop`                  | `niri`  | `niri` (niri with the Noctalia shell) or `lxqt` (LXQt on labwc)    |
+| `fallbackDesktop` | `air.fallbackDesktop`          | `lxqt`  | The other desktop, as an extra boot menu entry; `null` builds none |
 
-The keyboard layout setting does not start an X server. The console, labwc (through `XKB_DEFAULT_LAYOUT`) and niri (through `systemd-localed`) all read it. The console, including the boot-time passphrase prompt, uses the same layout as the desktop. A `timeZone` other than `null` is fixed: `timedatectl set-timezone` is then refused.
+The keyboard settings do not start an X server. The console, labwc (through `XKB_DEFAULT_LAYOUT` and `XKB_DEFAULT_VARIANT`) and niri (through `systemd-localed`) all read them. The console, including the boot-time passphrase prompt, uses the same layout as the desktop. A `timeZone` other than `null` is fixed: `timedatectl set-timezone` is then refused.
 
 ## The installed system
 

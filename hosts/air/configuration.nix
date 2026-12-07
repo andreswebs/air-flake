@@ -33,6 +33,7 @@
   air.fallbackDesktop = lib.mkDefault settings.fallbackDesktop;
   # Only the keyboard settings are used; the X server itself stays off.
   services.xserver.xkb.layout = lib.mkDefault settings.keyboardLayout;
+  services.xserver.xkb.variant = lib.mkDefault settings.keyboardVariant;
   # The disk passphrase prompt runs on the console, before the desktop. Same
   # layout there, or a passphrase chosen on a non-US keyboard would not unlock.
   console.useXkbConfig = true;

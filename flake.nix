@@ -16,6 +16,9 @@
       # this one overrides in its own module.
       settings = {
         keyboardLayout = "us";
+        # "intl": US International, where ' " ` ~ ^ are dead keys that combine
+        # with the next letter. "" for the plain layout.
+        keyboardVariant = "intl";
         # null: UTC until set on the machine with `timedatectl set-timezone`
         timeZone = null;
         # "niri" (niri + Noctalia shell) or "lxqt" (LXQt on labwc)
