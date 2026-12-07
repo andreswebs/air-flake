@@ -10,6 +10,23 @@
 { config, lib, pkgs, ... }:
 let
   niri = config.programs.niri.package;
+  xkb = config.services.xserver.xkb;
+
+  # The keyboard layout, written into niri's config so niri does not depend
+  # on reaching systemd-localed at startup, which it does only when its
+  # config names no layout and which has left it on the plain layout.
+  xkbSettings = lib.filterAttrs (_: v: v != "") {
+    inherit (xkb) layout variant options;
+  };
+  xkbKdl = pkgs.writeText "xkb.kdl" ''
+    // Generated from services.xserver.xkb.
+    input {
+        keyboard {
+            xkb {
+    ${lib.concatStrings (lib.mapAttrsToList (k: v: "            ${k} \"${v}\"\n") xkbSettings)}        }
+        }
+    }
+  '';
 
   # niri's own default config for the packaged version, minus the waybar
   # autostart (Noctalia replaces it), followed by this flake's additions.
@@ -23,12 +40,14 @@ let
       exit 1
     fi
     cp ${./niri/air.kdl} $out/air.kdl
+    cp ${xkbKdl} $out/xkb.kdl
     cat > $out/config.kdl <<'EOF'
     // Managed by air-flake. Do not edit: changes are lost on rebuild.
     // To customise, create ~/.config/niri/config.kdl starting with
     //   include "/etc/niri/config.kdl"
     // and add your settings after that line.
     include "defaults.kdl"
+    include "xkb.kdl"
     include "air.kdl"
     EOF
     export HOME=$TMPDIR XDG_CONFIG_HOME=$TMPDIR
@@ -53,7 +72,7 @@ lib.mkIf (config.air.desktop == "niri") {
   };
   services.gvfs.enable = true;
 
-  environment.etc = lib.genAttrs [ "niri/config.kdl" "niri/defaults.kdl" "niri/air.kdl" ]
+  environment.etc = lib.genAttrs [ "niri/config.kdl" "niri/defaults.kdl" "niri/xkb.kdl" "niri/air.kdl" ]
     (name: { source = "${niriConfig}/${baseNameOf name}"; });
 
   environment.systemPackages = with pkgs; [
