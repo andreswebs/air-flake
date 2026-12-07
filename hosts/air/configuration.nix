@@ -51,6 +51,20 @@
 
   programs.firefox.enable = true;
   programs.neovim.enable = true;
+  services.flatpak.enable = true;
+  # NixOS cannot declare Flatpak remotes, so Flathub is added at boot. Once it
+  # exists, --if-not-exists makes this a no-op.
+  systemd.services.flatpak-flathub = {
+    description = "Add the Flathub remote to Flatpak";
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      ${pkgs.flatpak}/bin/flatpak remote-add --system --if-not-exists \
+        flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    '';
+  };
 
   environment.systemPackages = with pkgs; [
     git vim curl wget htop ripgrep fd jq unzip file tree
