@@ -25,6 +25,16 @@ The Git repository is the source of truth. Changes are made and test-built on th
 
    Set `GITHUB_OWNER` and `GITHUB_REPO` to where your copy of this repository lives.
 
+   A `github:` reference downloads the repository over HTTPS and ignores your Git and SSH configuration, so it only works for a public repository. For a private one, fetch over SSH with a `git+ssh` reference, and pass `--sudo` instead of running the command under `sudo`:
+
+   ```sh
+   FLAKE_REF="git+ssh://git@github.com/${GITHUB_OWNER}/${GITHUB_REPO}#air"
+   nixos-rebuild build --flake "${FLAKE_REF}"
+   nixos-rebuild switch --flake "${FLAKE_REF}" --sudo
+   ```
+
+   Under `sudo`, Nix fetches as root, which has no SSH key for GitHub. With `--sudo`, the fetch and the build run as you, with your key, and only the activation runs as root.
+
 ## Change the configuration
 
 Edit the files, build `.#air` as above, commit, push, and apply on the MacBook Air with the same `nixos-rebuild` commands.
