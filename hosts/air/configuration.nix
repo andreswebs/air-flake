@@ -16,6 +16,12 @@
   hardware.facetimehd.enable = true;           # also unloads/reloads around suspend
   hardware.facetimehd.withCalibration = true;
   hardware.bluetooth.enable = true;
+  # Installs the ntfs-3g mount helper. Without it udisks cannot mount NTFS
+  # drives, the format most external disks ship with.
+  boot.supportedFilesystems.ntfs = true;
+  # The kernel mounts exFAT on its own; this adds exfatprogs so udisks can
+  # also check, repair and format it.
+  boot.supportedFilesystems.exfat = true;
 
   services.mbpfan.enable = true;
   services.thermald.enable = true;
