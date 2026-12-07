@@ -77,7 +77,7 @@ By default, the other desktop is built too (`settings.fallbackDesktop`) and gets
 
 GNOME and Plasma work on this hardware but are heavy for 8 GB of memory and a dual-core processor.
 
-The niri configuration lives in `/etc/niri/config.kdl`: niri's own defaults for the packaged version, followed by `modules/desktop/niri/air.kdl`. niri uses it only while `~/.config/niri/config.kdl` does not exist. To customise, create that file with `include "/etc/niri/config.kdl"` as its first line and put your changes after it. The build runs `niri validate` on the system configuration, so a broken one fails the build rather than the login.
+The niri configuration lives in `/etc/niri/config.kdl`: niri's own defaults for the packaged version, then the keyboard layout generated from the settings (`xkb.kdl`), then `modules/desktop/niri/air.kdl`. The layout is written into the configuration rather than left to `systemd-localed`, so niri does not depend on reaching it at startup. niri uses it only while `~/.config/niri/config.kdl` does not exist. To customise, create that file with `include "/etc/niri/config.kdl"` as its first line and put your changes after it. The build runs `niri validate` on the system configuration, so a broken one fails the build rather than the login.
 
 ## A public base and a private layer
 

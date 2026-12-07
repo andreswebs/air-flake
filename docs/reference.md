@@ -41,25 +41,29 @@ The `settings` attribute set in `flake.nix` holds defaults. Each is applied with
 | `desktop`         | `air.desktop`                  | `niri`  | `niri` (niri with the Noctalia shell) or `lxqt` (LXQt on labwc)    |
 | `fallbackDesktop` | `air.fallbackDesktop`          | `lxqt`  | The other desktop, as an extra boot menu entry; `null` builds none |
 
-The keyboard settings do not start an X server. The console, labwc (through `XKB_DEFAULT_LAYOUT` and `XKB_DEFAULT_VARIANT`) and niri (through `systemd-localed`) all read them. The console, including the boot-time passphrase prompt, uses the same layout as the desktop. A `timeZone` other than `null` is fixed: `timedatectl set-timezone` is then refused.
+The keyboard settings do not start an X server. The console, labwc (through `XKB_DEFAULT_LAYOUT` and `XKB_DEFAULT_VARIANT`) and niri (through a generated `/etc/niri/xkb.kdl`) all read them. The console, including the boot-time passphrase prompt, uses the same layout as the desktop. With the `intl` variant, `'`, `"`, `` ` ``, `~` and `^` are dead keys there too: each must be followed by a space to type it on its own. A `timeZone` other than `null` is fixed: `timedatectl set-timezone` is then refused.
 
 ## The installed system
 
-| Area          | Configuration                                                                       |
-| ------------- | ----------------------------------------------------------------------------------- |
-| Boot loader   | systemd-boot, started directly by the Mac's firmware; five generations kept         |
-| Kernel        | The default long-term kernel of the release                                         |
-| Desktop       | Wayland: niri with Noctalia, or LXQt on labwc; greetd + tuigreet login; no X server |
-| Video decode  | VA-API through `intel-media-driver` (`LIBVA_DRIVER_NAME=iHD`)                       |
-| Network       | NetworkManager with `wpa_supplicant`; tray applet; firewall on; no SSH server       |
-| Wi-Fi driver  | `wl` (`broadcom_sta`); `b43`, `bcma`, `ssb`, `brcmsmac`, `brcmfmac` blacklisted     |
-| Camera        | `facetimehd` with calibration data                                                  |
-| Bluetooth     | Enabled                                                                             |
-| Audio         | PipeWire with PulseAudio and ALSA compatibility                                     |
-| Power         | TLP (with its power-profiles D-Bus service), thermald, mbpfan                       |
-| Swap          | zram only                                                                           |
-| User          | None declared; `install-air` creates one. Root has no password.                     |
-| State version | `26.05`                                                                             |
+| Area             | Configuration                                                                                                                                                  |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Boot loader      | systemd-boot, started directly by the Mac's firmware; five generations kept                                                                                    |
+| Kernel           | The default long-term kernel of the release                                                                                                                    |
+| Desktop          | Wayland: niri with Noctalia, or LXQt on labwc; greetd + tuigreet login; no X server                                                                            |
+| Video decode     | VA-API through `intel-media-driver` (`LIBVA_DRIVER_NAME=iHD`)                                                                                                  |
+| Network          | NetworkManager with `wpa_supplicant`; tray applet; firewall on; no SSH server                                                                                  |
+| Wi-Fi driver     | `wl` (`broadcom_sta`); `b43`, `bcma`, `ssb`, `brcmsmac`, `brcmfmac` blacklisted                                                                                |
+| Camera           | `facetimehd` with calibration data                                                                                                                             |
+| Bluetooth        | Enabled                                                                                                                                                        |
+| Audio            | PipeWire with PulseAudio and ALSA compatibility                                                                                                                |
+| Power            | TLP (with its power-profiles D-Bus service), thermald, mbpfan                                                                                                  |
+| Swap             | zram only                                                                                                                                                      |
+| Nix store        | Weekly garbage collection keeping three system generations; collection during a build below 5 GiB free, up to 20 GiB; store optimisation; no HTML package docs |
+| GnuPG            | Agent enabled; `pinentry-qt`                                                                                                                                   |
+| Flatpak          | Enabled; the Flathub remote is added at boot                                                                                                                   |
+| Removable drives | udisks2 and gvfs; NTFS through `ntfs-3g`; exFAT, FAT, ext4 and HFS+ through the kernel, with `exfatprogs` to check and format exFAT                            |
+| User             | None declared; `install-air` creates one. Root has no password.                                                                                                |
+| State version    | `26.05`                                                                                                                                                        |
 
 Packages beyond the desktop's own:
 
@@ -87,6 +91,8 @@ Keys added to niri's defaults (`Mod` is the Command key):
 | Play, previous, next               | Through Noctalia, to the active player     |
 
 `Mod+Shift+/` shows the full list.
+
+On niri, Thunar also starts at login as a background daemon, which is what lets it mount drives as they are plugged in. Mounting on plug-in stays off until it is turned on in Thunar, under Edit, Preferences, Advanced, Configure. The setting is per user.
 
 On niri, the screen locks when the lid closes and on `Super+Alt+L`. Noctalia does not lock or blank the screen after idle time until that is turned on in its settings, under idle behaviour. The setting is per user.
 

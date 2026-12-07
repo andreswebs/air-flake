@@ -50,6 +50,12 @@
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
   nix.settings.auto-optimise-store = true;
+  # The disk is 128 GB. When a build leaves less than min-free, Nix collects
+  # garbage until max-free is free, between the weekly collections below.
+  nix.settings.min-free = lib.mkDefault (5 * 1024 * 1024 * 1024);
+  nix.settings.max-free = lib.mkDefault (20 * 1024 * 1024 * 1024);
+  # HTML documentation that packages ship; man pages stay.
+  documentation.doc.enable = false;
   # Keeps the current system generation and the two before it to roll back
   # to. nix-collect-garbage can only delete by age, so the count-based
   # pruning runs first and the collector then frees what nothing references.
@@ -61,6 +67,18 @@
     ${config.nix.package}/bin/nix-env --profile /nix/var/nix/profiles/system \
       --delete-generations +3
   '';
+
+  # nixpkgs builds gnupg on Linux without a pinentry, so gpg and pass cannot
+  # ask for a passphrase unless the agent names one. Qt, so the prompt also
+  # works for gpg calls that have no terminal, such as signing from an editor.
+  # Priority 1050, not mkDefault: the LXQt module sets its own mkDefault in
+  # that specialisation, and two mkDefault definitions conflict even when
+  # equal. 1050 still beats the generic graphical-desktop choice
+  # (pinentry-gnome3, 1100) and yields to any plain definition in a layer.
+  programs.gnupg.agent = {
+    enable = true;
+    pinentryPackage = lib.mkOverride 1050 pkgs.pinentry-qt;
+  };
 
   programs.firefox.enable = true;
   programs.neovim.enable = true;
